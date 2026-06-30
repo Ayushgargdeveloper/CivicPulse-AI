@@ -1,0 +1,86 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validPriority(value) {
+      return value in ["low", "medium", "high", "critical"];
+    }
+
+    function ownsNewIssue() {
+      return signedIn()
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.title is string
+        && request.resource.data.location is string
+        && request.resource.data.ward is string
+        && request.resource.data.description is string
+        && request.resource.data.status == "new"
+        && validPriority(request.resource.data.priority);
+    }
+
+    function canConfirmIssue() {
+      return signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["confirmations", "updatedAt"])
+        && request.resource.data.confirmations == resource.data.confirmations + 1;
+    }
+
+    function canAuthorityUpdateIssue() {
+      return signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          "status",
+          "assignedDepartment",
+          "nextAction",
+          "authority",
+          "updatedAt"
+        ])
+        && request.resource.data.status in ["validated", "assigned", "in-progress", "resolved"]
+        && request.resource.data.assignedDepartment is string
+        && request.resource.data.nextAction is string
+        && request.resource.data.authority.updatedBy == request.auth.uid;
+    }
+
+    match /issues/{issueId} {
+      allow read: if signedIn();
+      allow create: if ownsNewIssue();
+      allow update: if canConfirmIssue() || canAuthorityUpdateIssue();
+      allow delete: if false;
+
+      match /confirmations/{userId} {
+        allow read: if signedIn();
+        allow create: if signedIn()
+          && userId == request.auth.uid
+          && request.resource.data.uid == request.auth.uid;
+        allow update, delete: if false;
+      }
+    }
+
+    match /users/{userId} {
+      allow read: if signedIn() && userId == request.auth.uid;
+      allow create, update: if signedIn()
+        && userId == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          "displayName",
+          "phone",
+          "role",
+          "ward",
+          "city",
+          "bio",
+          "updatedAt"
+        ])
+        && request.resource.data.displayName is string
+        && request.resource.data.phone is string
+        && request.resource.data.role in ["Citizen", "Authority Officer", "Community Volunteer"]
+        && request.resource.data.ward is string
+        && request.resource.data.city is string
+        && request.resource.data.bio is string;
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

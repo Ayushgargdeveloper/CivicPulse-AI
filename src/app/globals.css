@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 220 38% 8%;
+  --foreground: 210 33% 96%;
+  --card: 221 32% 13%;
+  --card-foreground: 210 33% 96%;
+  --primary: 181 78% 39%;
+  --primary-foreground: 220 42% 8%;
+  --secondary: 40 95% 58%;
+  --secondary-foreground: 220 42% 8%;
+  --muted: 219 28% 18%;
+  --muted-foreground: 213 18% 72%;
+  --accent: 160 68% 42%;
+  --accent-foreground: 220 42% 8%;
+  --destructive: 0 76% 58%;
+  --destructive-foreground: 0 0% 100%;
+  --border: 216 24% 25%;
+  --input: 216 24% 25%;
+  --ring: 181 78% 39%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 8% 8%, hsl(181 78% 39% / 0.18), transparent 28rem),
+    radial-gradient(circle at 88% 4%, hsl(40 95% 58% / 0.16), transparent 24rem),
+    radial-gradient(circle at 50% 90%, hsl(160 68% 42% / 0.10), transparent 30rem),
+    linear-gradient(180deg, hsl(222 44% 7%) 0%, hsl(var(--background)) 42%, hsl(224 35% 10%) 100%);
+  color: hsl(var(--foreground));
+  letter-spacing: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+}
+
+.focus-ring {
+  @apply outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-ring;
+}
+
+.surface-grid {
+  background-image:
+    linear-gradient(hsl(181 78% 39% / 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, hsl(181 78% 39% / 0.14) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 80%);
+}
